@@ -27,6 +27,22 @@ Static typing approach brings here consistent way to define key values to final 
 
 install with `go get github.com/darklab8/go-utils`
 
+### Environment overrides
+
+Set these variables before starting the program to override `NewLogger` options.
+Unset or empty variables leave the options unchanged.
+
+- `<NAME>_LOG_LEVEL` uses the uppercased logger name, e.g. `WORKER_LOG_LEVEL=DEBUG`.
+  Supported levels are `DEBUG`, `INFO`, `WARN` (default) and `ERROR`.
+- `TYPELOG_JSON` (alias `TYPELOG_LOG_JSON`), `TYPELOG_FILES` (alias `TYPELOG_LOG_FILE_SHOWING`)
+  and `TYPELOG_SCOPES` control JSON output, file names and scopes.
+  Set a flag to `true` to enable it or `false` to disable it. If both aliases are set,
+  either one set to `true` enables the flag.
+
+You can still change a logger later with `OverrideOption`.
+
+### Examples
+
 examples/logger/main.go
 ```go
 package logger

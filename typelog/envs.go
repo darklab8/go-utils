@@ -15,8 +15,20 @@ type TypelogEnvs struct {
 	EnableScopesShown bool
 }
 
-var Env TypelogEnvs = TypelogEnvs{
-	EnableJson:        os.Getenv(strings.ToUpper(TOOL_NAME)+"_LOG_JSON") == "true" || os.Getenv(strings.ToUpper(TOOL_NAME)+"_JSON") == "true",
-	EnableFileShown:   os.Getenv(strings.ToUpper(TOOL_NAME)+"_LOG_FILE_SHOWING") == "true" || os.Getenv(strings.ToUpper(TOOL_NAME)+"_FILES") == "true",
-	EnableScopesShown: os.Getenv(strings.ToUpper(TOOL_NAME)+"_SCOPES") == "true",
+var Env, envPresent = readEnv()
+
+func readEnv() (values, present TypelogEnvs) {
+	// An explicit false overrides a logger option. Empty values leave it alone.
+	flag := func(names ...string) (enabled, set bool) {
+		for _, name := range names {
+			value := os.Getenv(strings.ToUpper(TOOL_NAME) + "_" + name)
+			enabled = enabled || value == "true"
+			set = set || value != ""
+		}
+		return
+	}
+	values.EnableJson, present.EnableJson = flag("LOG_JSON", "JSON")
+	values.EnableFileShown, present.EnableFileShown = flag("LOG_FILE_SHOWING", "FILES")
+	values.EnableScopesShown, present.EnableScopesShown = flag("SCOPES")
+	return
 }

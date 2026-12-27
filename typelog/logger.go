@@ -100,13 +100,28 @@ func NewLogger(
 	}
 	RegisteredLoggers = append(RegisteredLoggers, logger)
 
+	// Even a custom option creating a child logger needs a non-nil slog level.
+	level := os.Getenv(strings.ToUpper(name) + "_LOG_LEVEL")
 	WithJsonFormat(Env.EnableJson)(logger)
 	WithFileShowing(Env.EnableFileShown)(logger)
-	WithLogLevelStr(os.Getenv(strings.ToUpper(name) + "_LOG_LEVEL"))(logger)
+	WithLogLevelStr(level)(logger)
 	WithScope(Env.EnableScopesShown)(logger)
 
 	for _, opt := range options {
 		opt(logger)
+	}
+
+	if envPresent.EnableJson {
+		WithJsonFormat(Env.EnableJson)(logger)
+	}
+	if envPresent.EnableFileShown {
+		WithFileShowing(Env.EnableFileShown)(logger)
+	}
+	if envPresent.EnableScopesShown {
+		WithScope(Env.EnableScopesShown)(logger)
+	}
+	if level != "" && logger.level_log != LogLevel(level) {
+		WithLogLevelStr(level)(logger)
 	}
 
 	return logger.Initialized()
